@@ -312,7 +312,7 @@ const THREADS = {
     desc: '宿舍区的事都放这。别带真名。',
     replies: '863', views: '12,470',
     last: '匿名 0912：别在群里截图。',
-    img: 'assets/dorm_2.jpg',
+    img: 'assets/dorm_2_h.jpg',
     chapters: [
       {
         floors: [
@@ -763,7 +763,7 @@ const THREADS = {
           { name: '收废品老刘', badge: '本地人', time: '11-04 12:25', clues: ['r3'],
             text: '他开了辆面包车，没挂牌。' }
         ],
-        img: 'assets/market.jpg',
+        img: 'assets/market_h.jpg',
         imgCap: '旧货市场角落。剩下的旅行袋堆在一起，绳子上还沾着水。',
         choices: [
           { label: '继续往下翻', mine: null },
@@ -811,7 +811,7 @@ const THREADS = {
           { name: '守桥人', badge: '楼主', time: '11-04 23:52',
             text: '照片里，我站在窗边。可我那时候在洗澡。' }
         ],
-        img: 'assets/window.jpg',
+        img: 'assets/window_h.jpg',
         imgCap: '照片里的窗户，和你宿舍的朝向一样。拍摄时间：今天 23:41。',
         choices: [
           { label: '继续往下翻', mine: null },
@@ -861,7 +861,7 @@ const THREADS = {
           { name: '匿名 0714', badge: '新注册', time: '11-05 02:26',
             text: '我把音量拉满了。最后三秒，有人在叫我的名字。' }
         ],
-        img: 'assets/bridge.jpg',
+        img: 'assets/bridge_h.jpg',
         imgCap: '录音里的背景声，像老桥下面的水。',
         choices: [
           { label: '继续往下翻', mine: null },
@@ -1045,7 +1045,7 @@ const VISITS = {
   qmg: {
     name: '青穆巷',
     sub: '牛羊肉聚居街区 · 拆迁中',
-    img: 'assets/qmg.jpg',
+    img: 'assets/qmg_h.jpg',
     lines: [
       '巷口的卷帘门有一半刷了红漆的「拆」字。',
       '地上是湿的，牛油混着水，踩上去发黏。',
@@ -1077,12 +1077,12 @@ const VISITS = {
     ],
     clues: [['c1', 1], ['r4', 2]],
     photos: [
-      { src: 'assets/dorm_2.jpg', cap: '你举着手机照亮楼梯拐角。闪光灯亮起的那一瞬，暗处有一张脸正对着镜头。' },
+      { src: 'assets/dorm_2_h.jpg', cap: '你举着手机照亮楼梯拐角。闪光灯亮起的那一瞬，暗处有一张脸正对着镜头。' },
       { src: 'assets/dorm_3.jpg', cap: '门禁读卡器上贴着一张便签，上面的字迹和你的一模一样。' }
     ],
     final: {
       kind: 'ghost',
-      img: 'assets/dorm_2.jpg',
+      img: 'assets/dorm_2_h.jpg',
       text: '走廊的声控灯一盏接一盏地灭过来，最后一盏就在你身后。你几乎是跑下楼的。'
     },
     tension: 1
@@ -1099,11 +1099,11 @@ const VISITS = {
     ],
     clues: [['c5', 1], ['c6', 2]],
     photos: [
-      { src: 'assets/river_2.jpg', cap: '桥墩的阴影里有一个没有动的轮廓。你连着拍了两张，第二张里，它离镜头近了一点。' }
+      { src: 'assets/river_2_h.jpg', cap: '桥墩的阴影里有一个没有动的轮廓。你连着拍了两张，第二张里，它离镜头近了一点。' }
     ],
     final: {
       kind: 'ghost',
-      img: 'assets/river_2.jpg',
+      img: 'assets/river_2_h.jpg',
       text: '河面倒影里那张脸慢慢抬起来看向你。你后退一步，再抬头，岸上什么也没有。'
     },
     tension: 2
@@ -1121,11 +1121,11 @@ const VISITS = {
     ],
     clues: [['c13', 1]],
     photos: [
-      { src: 'assets/counsel_2.jpg', cap: '虚掩的门后有人贴着门缝看你。你退出去时，门轴上没有发出一点声音。' }
+      { src: 'assets/counsel_2_h.jpg', cap: '虚掩的门后有人贴着门缝看你。你退出去时，门轴上没有发出一点声音。' }
     ],
     final: {
       kind: 'person',
-      img: 'assets/counsel_2.jpg',
+      img: 'assets/counsel_2_h.jpg',
       text: '值班老师突然推门进来：「同学，这里不能进。」你被请了出去，门在身后合上。'
     },
     tension: 2
@@ -1143,11 +1143,11 @@ const VISITS = {
     ],
     clues: [['c20', 1], ['c12', 2]],
     photos: [
-      { src: 'assets/cctv_2.jpg', cap: '最角落那块屏幕没有黑。画面里是一个监控室，镜头前站着的人，穿着你今天穿的衣服。' }
+      { src: 'assets/cctv_2_h.jpg', cap: '最角落那块屏幕没有黑。画面里是一个监控室，镜头前站着的人，穿着你今天穿的衣服。' }
     ],
     final: {
       kind: 'ghost',
-      img: 'assets/cctv_2.jpg',
+      img: 'assets/cctv_2_h.jpg',
       text: '所有黑着的屏幕同时亮起，画面里都是你。你伸手去关灯，灯没有反应。你退了出去。'
     },
     tension: 2

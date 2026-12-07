@@ -639,7 +639,7 @@
       '</div>';
     }
     return '<div class="evidence revealed">' +
-      '<img src="assets/evidence.jpg" alt="打码的现场照片" onerror="this.style.display=\'none\'">' +
+      '<img src="assets/evidence_h.jpg" alt="打码的现场照片" onerror="this.style.display=\'none\'">' +
     '</div>';
   }
 
