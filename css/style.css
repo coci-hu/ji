@@ -909,6 +909,7 @@ h1,h2,h3,p{margin:0;}
 .msg-ico.dm-ico-voice,.dm-ava.dm-ico-voice{background:rgba(91,91,158,.12);color:#5b5b9e;}
 .msg-ico.dm-ico-letter,.dm-ava.dm-ico-letter{background:rgba(111,120,130,.14);color:#6f7882;}
 .msg-ico.dm-ico-final,.dm-ava.dm-ico-final{background:rgba(176,58,58,.1);color:#b03a3a;}
+.msg-ico.tape-ico{background:rgba(201,162,94,.14);color:#c9a25e;font-size:14px;}
 
 /* ---------------- 我的 · 走访日记入口 ---------------- */
 .mine-link{

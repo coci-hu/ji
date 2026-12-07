@@ -1298,11 +1298,6 @@
             '<span class="ml-go">›</span>' +
           '</button>';
         })() +
-        '<button class="mine-link" data-act="open-tape">' +
-          '<span class="ml-ico">▣</span>' +
-          '<span class="ml-main"><b>恢复的监控录像</b><i>滨河路东段 · CAM 04 · 3 分 12 秒</i></span>' +
-          '<span class="ml-go">›</span>' +
-        '</button>' +
         '<div class="memo-head">' +
           '<b>证据备忘录</b>' +
           '<span class="dh-count" id="memoCount">' + state.clues.length + ' / ' + TOTAL_CLUES + '</span>' +
@@ -1622,7 +1617,7 @@
 
   function maybeUnlockDm(key) {
     if (!DM_SCRIPTS[key] || state.dms[key]) return;
-    state.dms[key] = { read: false, pick: null, time: '刚刚' };
+    state.dms[key] = { read: false, pick: null, time: '刚刚', at: Date.now() };
     save();
     updateBadges();
     toast('「' + DM_SCRIPTS[key].name + '」请求添加你为好友', 'got');
@@ -1685,6 +1680,7 @@
     d.pick = i;
     d.read = true;
     d.time = '刚刚';
+    d.at = Date.now();
     if (s.replies[i].clue) collectClue(s.replies[i].clue);
     save();
     updateBadges();
@@ -1694,27 +1690,51 @@
 
   function renderMessages() {
     state.scene = 'messages';
-    var keys = Object.keys(DM_SCRIPTS).filter(function (k) { return !!state.dms[k]; });
-    keys.reverse();
-    var list = keys.map(function (k) {
+    var order = Object.keys(DM_SCRIPTS);
+    var keys = order.filter(function (k) { return !!state.dms[k]; });
+    keys.sort(function (a, b) {
+      var ta = state.dms[a].at, tb = state.dms[b].at;
+      var na = typeof ta === 'number', nb = typeof tb === 'number';
+      if (na && nb && ta !== tb) return tb - ta;
+      if (na && !nb) return -1;
+      if (!na && nb) return 1;
+      return order.indexOf(b) - order.indexOf(a);
+    });
+    var items = keys.map(function (k) {
       var s = DM_SCRIPTS[k];
       var d = state.dms[k];
       var pi = dmPickOf(d);
       var preview = pi === null ? s.lines[s.lines.length - 1] : s.replies[pi].reply;
-      return '<div class="msg-item' + (d.read ? '' : ' unread') + '" data-act="open-dm" data-key="' + k + '">' +
-        '<div class="msg-ico dm-ico-' + k + '">' + esc(s.ava) + '</div>' +
+      return {
+        at: typeof d.at === 'number' ? d.at : 0,
+        html: '<div class="msg-item' + (d.read ? '' : ' unread') + '" data-act="open-dm" data-key="' + k + '">' +
+          '<div class="msg-ico dm-ico-' + k + '">' + esc(s.ava) + '</div>' +
+          '<div class="msg-main">' +
+            '<div class="msg-t">' + esc(s.name) + (d.read ? '' : '<i class="dm-dot"></i>') + '</div>' +
+            '<div class="msg-s">' + esc(preview) + '</div>' +
+          '</div>' +
+          '<span class="msg-time">' + esc(d.time || '刚刚') + '</span>' +
+        '</div>'
+      };
+    });
+    items.push({
+      at: -1,
+      html: '<div class="msg-item tape-msg" data-act="open-tape">' +
+        '<div class="msg-ico tape-ico">▣</div>' +
         '<div class="msg-main">' +
-          '<div class="msg-t">' + esc(s.name) + (d.read ? '' : '<i class="dm-dot"></i>') + '</div>' +
-          '<div class="msg-s">' + esc(preview) + '</div>' +
+          '<div class="msg-t">恢复的监控录像</div>' +
+          '<div class="msg-s">滨河路东段 · CAM 04 · 3 分 12 秒</div>' +
         '</div>' +
-        '<span class="msg-time">' + esc(d.time || '刚刚') + '</span>' +
-      '</div>';
-    }).join('');
+        '<span class="msg-time">10月24日</span>' +
+      '</div>'
+    });
+    items.sort(function (a, b) { return b.at - a.at; });
     view.innerHTML =
       '<div class="msg-page">' +
-        '<div class="page-head"><b>私信</b><span class="page-count">' + keys.length + ' 位联系人</span></div>' +
+        '<div class="page-head"><b>消息</b><span class="page-count">' + items.length + ' 条</span></div>' +
         '<div class="msg-list">' +
-          (keys.length ? list : '<div class="dm-empty"><b>还没有新的私信</b><p>在帖子下面回复几句，可能会有人来加你为好友。</p></div>') +
+          items.map(function (x) { return x.html; }).join('') +
+          (keys.length ? '' : '<div class="dm-empty"><b>还没有新的私信</b><p>在帖子下面回复几句，可能会有人来加你为好友。</p></div>') +
         '</div>' +
         '<p class="hub-tip">私信只有你和对方可见。和不同的人聊，会听到不同的说法。</p>' +
       '</div>';
@@ -1768,7 +1788,7 @@
     else if (s === 'verdict') go('reason', { restore: true });
     else if (s === 'mine') go(mineFrom, { restore: true });
     else if (s === 'diary') go('mine', { restore: true });
-    else if (s === 'video') go('mine', { restore: true });
+    else if (s === 'video') go('messages', { restore: true });
     else if (s === 'dm') go('messages', { restore: true });
     else go('hub', { restore: true });
   }
@@ -1787,7 +1807,7 @@
       case 'open-tape': openTape(); break;
       case 'tape-play': startTape(); break;
       case 'tape-replay': startTape(); break;
-      case 'tape-close': go('mine', { restore: true }); break;
+      case 'tape-close': go('messages', { restore: true }); break;
       case 'diary-back': goBack(); break;
       case 'mine-back': go(mineFrom, { restore: true }); break;
       case 'go-reason': closeModal(); goReason(); break;
