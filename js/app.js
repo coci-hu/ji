@@ -91,6 +91,7 @@
       ending: null,
       endingFrom: null,
       verdict: null,
+      verdictFirst: null,
       exhaustedShown: false,
       memoFilter: 'all'
     };
@@ -114,6 +115,8 @@
       });
       state = d;
       state.shield = false;
+      if (['b1', 'd1', 'b2', 'd2', 'ask'].indexOf(state.verdict) < 0) state.verdict = null;
+      if (state.verdictFirst !== 'merchant') state.verdictFirst = 'cleaner';
       THREAD_ORDER.forEach(function (k) {
         if (typeof state.threads[k] !== 'number') state.threads[k] = 0;
         if (!Array.isArray(state.picks[k])) state.picks[k] = [];
@@ -997,18 +1000,14 @@
     updateChrome();
   }
 
-  function decideEnding() {
-    var cl = 0, me = 0, wa = 0;
+  function verdictFirstType() {
+    var cl = 0, me = 0;
     state.draft.clues.forEach(function (id) {
       var lean = CLUES[id] && CLUES[id].lean;
       if (lean === 'cleaner') cl++;
       if (lean === 'merchant') me++;
-      if (lean === 'watcher') wa++;
     });
-    if (wa >= 3 && wa >= cl && wa >= me) return 'watcher';
-    if (cl >= 4 && cl >= me) return 'cleaner';
-    if (me >= 4 && me > cl) return 'merchant';
-    return 'open';
+    return me > cl ? 'merchant' : 'cleaner';
   }
 
   var VERDICT_STORY = {
@@ -1044,14 +1043,14 @@
 
   var SCARE_IMG = {
     cleaner: 'assets/scare_cleaner.jpg',
-    merchant: 'assets/scare_butcher.jpg',
-    watcher: 'assets/tape_face.jpg',
-    open: 'assets/tape_face.jpg'
+    merchant: 'assets/scare_mu_sheep.jpg',
+    mask: 'assets/tape_face.jpg'
   };
 
   function submitReason() {
     if (!state.draft.clues.length) { toast('至少选择 1 条线索'); return; }
-    state.ending = decideEnding();
+    state.verdictFirst = verdictFirstType();
+    state.ending = state.verdictFirst;
     state.endingFrom = 'reason';
     state.verdict = null;
     scrollPos['reason'] = view.scrollTop;
@@ -1065,58 +1064,85 @@
       '<div class="dm-bubble">' + esc(text) + '</div></div>';
   }
 
+  function verdictMe(text) {
+    return '<div class="dm-row me"><div class="dm-bubble">' + esc(text) + '</div></div>';
+  }
+
+  function suspectName(t) { return t === 'merchant' ? '老穆' : '环卫工一家'; }
+
   function renderVerdict() {
     state.scene = 'verdict';
-    var type = state.ending || 'open';
-    var story = VERDICT_STORY[type] || VERDICT_STORY.open;
+    var first = state.verdictFirst === 'merchant' ? 'merchant' : 'cleaner';
+    var second = first === 'cleaner' ? 'merchant' : 'cleaner';
+    var v = state.verdict;
     var rows = verdictThem('你提交的推理稿，我收到了。') +
-      verdictThem('按你选的线索，我把你写不下去的那部分补完了。');
-    story.forEach(function (p) { rows += verdictThem(p); });
-    rows += verdictThem('故事就是这样。');
-    rows += verdictThem('你相信吗？');
-    if (state.verdict === 'believe') {
-      rows += '<div class="dm-row me"><div class="dm-bubble">我相信。</div></div>';
-    } else if (state.verdict === 'deny') {
-      rows += '<div class="dm-row me"><div class="dm-bubble">我不相信。</div></div>';
-      rows += '<div class="dm-system">对方已将你删除好友</div>';
+      verdictThem('按你选的线索，我把你写不下去的那部分补完了。') +
+      verdictThem('你相信' + suspectName(first) + '是真正的凶手对吧？');
+
+    if (v === 'b1') {
+      rows += verdictMe('我相信。');
+      VERDICT_STORY[first].forEach(function (p) { rows += verdictThem(p); });
+      rows += verdictThem('故事就是这样。');
+    } else if (v === 'd1') {
+      rows += verdictMe('我不相信，我觉得另有其人。');
+      rows += verdictThem('是不是' + suspectName(second) + '？');
+    } else if (v === 'b2') {
+      rows += verdictMe('我不相信，我觉得另有其人。');
+      rows += verdictThem('是不是' + suspectName(second) + '？');
+      rows += verdictMe('我相信。');
+      VERDICT_STORY[second].forEach(function (p) { rows += verdictThem(p); });
+      rows += verdictThem('故事就是这样。');
+    } else if (v === 'd2' || v === 'ask') {
+      rows += verdictMe('我不相信，我觉得另有其人。');
+      rows += verdictThem('是不是' + suspectName(second) + '？');
+      rows += verdictMe('我也不相信。');
+      if (v === 'ask') rows += verdictThem('你觉得这个人究竟是谁？');
     }
+
     view.innerHTML =
       '<div class="dm-page verdict-page">' +
         '<div class="dm-req">未知账号通过你的推理稿添加了你</div>' +
         '<div class="dm-day">今天 00:07</div>' +
         rows +
       '</div>';
-    if (!state.verdict) {
+
+    if (!v) {
       setActions([
-        { label: '我不相信', act: 'verdict-deny' },
-        { label: '我相信', act: 'verdict-believe', cls: 'primary' }
+        { label: '我不相信，另有其人', act: 'verdict-deny-first' },
+        { label: '我相信', act: 'verdict-believe-first', cls: 'primary' }
+      ]);
+    } else if (v === 'd1') {
+      setActions([
+        { label: '我还是不相信', act: 'verdict-deny-both' },
+        { label: '我相信', act: 'verdict-believe-second', cls: 'primary' }
       ]);
     } else {
       setActions([]);
+      if (v === 'b1' || v === 'b2' || v === 'd2') {
+        setTimeout(function () {
+          if (state.scene === 'verdict' && state.verdict === v && !verdictScareEl) go('ending');
+        }, 6000);
+      }
+      if (v === 'ask') {
+        setTimeout(function () {
+          if (state.scene === 'verdict' && state.verdict === 'ask') go('ending');
+        }, 3600);
+      }
     }
     view.scrollTop = view.scrollHeight;
   }
 
-  function verdictDeny() {
+  function verdictDenyFirst() {
     if (state.verdict) return;
-    state.verdict = 'deny';
-    state.endingFrom = 'verdict';
+    state.verdict = 'd1';
     save();
-    heartbeat();
     renderVerdict();
-    setTimeout(function () {
-      if (state.scene === 'verdict') go('ending');
-    }, 1900);
   }
 
-  function verdictBelieve() {
-    if (state.verdict) return;
-    state.verdict = 'believe';
-    state.endingFrom = 'verdict';
-    save();
+  function playVerdictScare(type, done) {
     var el = document.createElement('div');
     el.className = 'visit-scare verdict-scare';
-    el.innerHTML = state.shield ? '' : '<img src="' + (SCARE_IMG[state.ending] || SCARE_IMG.open) + '" alt="">';
+    el.innerHTML = '<img src="' + (SCARE_IMG[type] || SCARE_IMG.mask) + '" alt="">';
     screenEl.appendChild(el);
     verdictScareEl = el;
     void el.offsetWidth;
@@ -1136,8 +1162,54 @@
       if (verdictScareEl && verdictScareEl.parentNode) verdictScareEl.parentNode.removeChild(verdictScareEl);
       verdictScareEl = null;
       screenEl.classList.remove('shaking');
-      if (state.scene === 'verdict') go('ending');
+      if (done) done();
     }, 2250);
+  }
+
+  function verdictBelieveFirst() {
+    if (state.verdict) return;
+    state.verdict = 'b1';
+    state.ending = state.verdictFirst;
+    save();
+    renderVerdict();
+    setTimeout(function () {
+      if (state.scene !== 'verdict') return;
+      playVerdictScare(state.verdictFirst, function () {
+        if (state.scene === 'verdict') go('ending');
+      });
+    }, 5200);
+  }
+
+  function verdictBelieveSecond() {
+    if (state.verdict !== 'd1') return;
+    var first = state.verdictFirst === 'merchant' ? 'merchant' : 'cleaner';
+    var second = first === 'cleaner' ? 'merchant' : 'cleaner';
+    state.verdict = 'b2';
+    state.ending = second;
+    save();
+    renderVerdict();
+    setTimeout(function () {
+      if (state.scene !== 'verdict') return;
+      playVerdictScare(second, function () {
+        if (state.scene === 'verdict') go('ending');
+      });
+    }, 5200);
+  }
+
+  function verdictDenyBoth() {
+    if (state.verdict !== 'd1') return;
+    state.verdict = 'd2';
+    state.ending = 'mask';
+    save();
+    renderVerdict();
+    setTimeout(function () {
+      if (state.scene !== 'verdict') return;
+      playVerdictScare('mask', function () {
+        state.verdict = 'ask';
+        save();
+        renderVerdict();
+      });
+    }, 1800);
   }
 
   function horrorLaugh() {
@@ -1841,8 +1913,10 @@
       case 'pick-clue': addDraftClue(el.dataset.id); break;
       case 'remove-clue': removeDraftClue(el.dataset.id); break;
       case 'submit-reason': submitReason(); break;
-      case 'verdict-believe': verdictBelieve(); break;
-      case 'verdict-deny': verdictDeny(); break;
+      case 'verdict-believe-first': verdictBelieveFirst(); break;
+      case 'verdict-deny-first': verdictDenyFirst(); break;
+      case 'verdict-believe-second': verdictBelieveSecond(); break;
+      case 'verdict-deny-both': verdictDenyBoth(); break;
       case 'back-prev': backFromEnding(); break;
       case 'quit': confirmQuit(); break;
       case 'do-quit': closeModal(); quitEnding(); break;
