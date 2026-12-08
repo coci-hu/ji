@@ -760,6 +760,7 @@
     view.innerHTML = '<div class="visit" data-depth="1">' +
       '<div class="visit-bg" id="visitBg" style="background-image:url(\'' + v.img + '\')"></div>' +
       '<div class="visit-pulse"></div>' +
+      '<div class="visit-mist" id="visitMist"></div>' +
       '<div class="visit-body">' +
         '<div class="visit-kicker">外 出 走 访</div>' +
         '<div class="visit-title">' + esc(v.name) + '</div>' +
@@ -893,6 +894,8 @@
       void p.offsetWidth;
       p.style.animation = '';
     }
+    var mist = document.getElementById('visitMist');
+    if (mist && !state.shield) mist.classList.add('on');
     setActions([{
       label: '离开这里',
       act: 'visit-leave',
