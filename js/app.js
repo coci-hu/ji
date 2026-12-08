@@ -323,13 +323,13 @@
     var scene = state.scene;
     var lightScene = (scene === 'hub' || scene === 'thread' || scene === 'reason' || scene === 'mine' || scene === 'messages' || scene === 'dm' || scene === 'diary' || scene === 'verdict');
     screenEl.classList.toggle('theme-light', lightScene);
-    appbar.hidden = (scene === 'hub' || scene === 'mine' || scene === 'messages' || scene === 'ending' || scene === 'video');
-    backBtn.hidden = (scene === 'hub' || scene === 'ending' || scene === 'video');
-    var showTabs = (scene === 'hub' || scene === 'mine' || scene === 'messages');
+    appbar.hidden = (scene === 'hub' || scene === 'mine' || scene === 'messages' || scene === 'diary' || scene === 'ending' || scene === 'video');
+    backBtn.hidden = (scene === 'hub' || scene === 'diary' || scene === 'ending' || scene === 'video');
+    var showTabs = (scene === 'hub' || scene === 'mine' || scene === 'messages' || scene === 'diary');
     tabbar.hidden = !showTabs;
     fab.hidden = scene !== 'hub';
     if (showTabs) {
-      var tabKey = scene === 'mine' ? 'mine' : (scene === 'messages' ? 'msg' : 'market');
+      var tabKey = scene === 'mine' ? 'mine' : (scene === 'messages' ? 'msg' : (scene === 'diary' ? 'diary' : 'market'));
       Array.prototype.forEach.call(tabbar.querySelectorAll('.tab-item'), function (b) {
         b.classList.toggle('on', b.dataset.tab === tabKey);
       });
@@ -1321,15 +1321,6 @@
               ' 步　·　状态 ' + mood + '</div>' +
           '</div>' +
         '</div>' +
-        (function () {
-          var keys = Object.keys(VISITS).filter(function (k) { return !visitLocked(k); });
-          var done = keys.filter(function (k) { return state.visits[k]; }).length;
-          return '<button class="mine-link" data-act="open-diary">' +
-            '<span class="ml-ico">✎</span>' +
-            '<span class="ml-main"><b>走访日记</b><i>线下走访 · 已记录 ' + done + ' / ' + keys.length + ' 个地点</i></span>' +
-            '<span class="ml-go">›</span>' +
-          '</button>';
-        })() +
         '<div class="memo-head">' +
           '<b>证据备忘录</b>' +
           '<span class="dh-count" id="memoCount">' + state.clues.length + ' / ' + TOTAL_CLUES + '</span>' +
@@ -1368,7 +1359,7 @@
     }).join('');
     view.innerHTML =
       '<div class="diary">' +
-        '<div class="diary-stat">已记录 ' + done + ' / ' + keys.length + ' 个地点</div>' +
+        '<div class="page-head"><b>走访日记</b><span class="page-count">已记录 ' + done + ' / ' + keys.length + '</span></div>' +
         '<div class="diary-list">' +
           (list || '<div class="diary-empty">还没有可以走访的地方。先去论坛翻帖子。</div>') +
         '</div>' +
@@ -1839,6 +1830,7 @@
       case 'dm-reply': dmReply(parseInt(el.dataset.i, 10)); break;
       case 'go-hub': go('hub', { restore: true }); break;
       case 'open-diary': openDiary(); break;
+      case 'tab-diary': openDiary(); break;
       case 'open-tape': openTape(); break;
       case 'tape-play': startTape(); break;
       case 'tape-replay': startTape(); break;
