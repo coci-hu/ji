@@ -305,6 +305,34 @@ const THREADS = {
     ]
   },
 
+  /* ---------------- 监控录像帖 1 轮（评论关闭） ---------------- */
+  tape: {
+    key: 'tape', board: 'hot', tapePost: true, closed: true,
+    title: '有人把滨河路 CAM 04 的监控恢复了，就 3 分 12 秒',
+    desc: '原帖附修复后的录像。评论区已关闭，别私信要原片。',
+    replies: '1,873', views: '96,420',
+    last: '系统：应发布者要求，评论已关闭。',
+    chapters: [
+      {
+        floors: [
+          { name: '匿名 0917', badge: '楼主', time: '11-02 23:47',
+            text: '朋友在监控室做的恢复。只有 3 分 12 秒，23:47 之后就全是雪花了。你们自己看。' },
+          { name: '匿名 3321', time: '11-02 23:56',
+            text: '恶搞的吧。23:47 这个点跟通报对不上，剪辑痕迹那么重。' },
+          { name: '匿名 4477', time: '11-03 00:04',
+            text: '别传了。我昨晚看完，一闭眼就是那个人停在画面中间。' },
+          { name: '匿名 8899', time: '11-03 00:11',
+            text: '中间是不是停了一下？他不是在走，是在等镜头。' },
+          { name: '匿名 0912', time: '11-03 00:15',
+            text: '楼上别说了。原帖删过两次，这是第三个号。' },
+          { name: '系统', time: '11-03 00:17', system: true,
+            text: '应发布者要求，本帖评论已关闭。' }
+        ],
+        choices: []
+      }
+    ]
+  },
+
   /* ---------------- 宿舍楼帖 3 轮 ---------------- */
   dorm: {
     key: 'dorm', board: 'hot',
@@ -1080,7 +1108,7 @@ const THREADS = {
 };
 
 const THREAD_ORDER = [
-  'case', 'news', 'quarrel', 'dorm', 'qmg', 'tree', 'river',
+  'case', 'tape', 'news', 'quarrel', 'dorm', 'qmg', 'tree', 'river',
   'missing', 'classmate', 'camera', 'counsel', 'market2',
   'window', 'voice', 'letter', 'prank', 'final'
 ];

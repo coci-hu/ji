@@ -252,6 +252,7 @@ h1,h2,h3,p{margin:0;}
 .ava-case{background:linear-gradient(140deg,#33465a,#101820);}
 .ava-dorm{background:linear-gradient(140deg,#4a4038,#1b1611);}
 .ava-quarrel{background:linear-gradient(140deg,#3a4450,#14181d);}
+.ava-tape{background:linear-gradient(140deg,#4a3f2c,#1a1610);}
 .ava-qmg{background:linear-gradient(140deg,#4b3a34,#1d1411);}
 .ava-river{background:linear-gradient(140deg,#2d3d4a,#101920);}
 .ava-tree{background:linear-gradient(140deg,#3a3a33,#151512);}
@@ -372,6 +373,23 @@ h1,h2,h3,p{margin:0;}
   margin:16px 14px 0;padding:14px;text-align:center;font-size:10.5px;color:var(--faint);
   letter-spacing:.06em;background:var(--soft);border:1px dashed var(--line);border-radius:10px;
 }
+
+/* 帖子内嵌录像 */
+.post-tape{
+  display:flex;align-items:center;gap:10px;margin-top:11px;padding:11px 12px;
+  border-radius:11px;border:1px solid #232b31;
+  background:linear-gradient(180deg,#12171b,#0d1215);
+  cursor:pointer;transition:border-color .16s,transform .16s;
+}
+.post-tape:active{transform:scale(.99);}
+.post-tape .msg-t{color:#e8dfcf;font-size:12.5px;}
+.post-tape .msg-s{color:#8b8377;}
+.post-tape-play{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-size:10px;background:rgba(201,162,94,.16);color:#c9a25e;border:1px solid rgba(201,162,94,.35);
+}
+.thread-tape{padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line);}
+.thread-tape .post-tape{margin-top:0;}
 
 /* 打码图片 */
 .evidence{

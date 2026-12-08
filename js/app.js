@@ -38,6 +38,7 @@
   var visitScareEl = null;
   var verdictScareEl = null;
   var tapeTimers = [];
+  var tapePostKey = null;
   var scrollPos = {};
 
   /* ---------------- 状态 ---------------- */
@@ -74,6 +75,7 @@
       muted: false,
       threads: blankThreads(),
       threadAct: {},
+      tapeSeen: false,
       picks: blankPicks(),
       done: blankDone(),
       evidenceSeen: false,
@@ -321,8 +323,8 @@
     var scene = state.scene;
     var lightScene = (scene === 'hub' || scene === 'thread' || scene === 'reason' || scene === 'mine' || scene === 'messages' || scene === 'dm' || scene === 'diary' || scene === 'verdict');
     screenEl.classList.toggle('theme-light', lightScene);
-    appbar.hidden = (scene === 'hub' || scene === 'mine' || scene === 'messages' || scene === 'ending');
-    backBtn.hidden = (scene === 'hub' || scene === 'ending');
+    appbar.hidden = (scene === 'hub' || scene === 'mine' || scene === 'messages' || scene === 'ending' || scene === 'video');
+    backBtn.hidden = (scene === 'hub' || scene === 'ending' || scene === 'video');
     var showTabs = (scene === 'hub' || scene === 'mine' || scene === 'messages');
     tabbar.hidden = !showTabs;
     fab.hidden = scene !== 'hub';
@@ -387,6 +389,7 @@
 
   var THREAD_META = {
     case:      { author: '版主·夜巡', badge: '版主', time: '11-02 09:14', ava: '夜' },
+    tape:      { author: '匿名 0917', badge: '监控室', time: '11-02 23:47', ava: '匿' },
     news:      { author: '南郊晚报·程', badge: '媒体', time: '11-02 08:50', ava: '报' },
     dorm:      { author: '匿名 3321', badge: '本科生', time: '11-02 21:10', ava: '匿' },
     quarrel:   { author: '匿名 2044', badge: '同层', time: '11-02 22:05', ava: '匿' },
@@ -443,6 +446,17 @@
     more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
   };
 
+  function tapeRowHtml() {
+    return '<div class="post-tape" data-act="open-tape">' +
+      '<div class="msg-ico tape-ico">▣</div>' +
+      '<div class="msg-main">' +
+        '<div class="msg-t">恢复的监控录像</div>' +
+        '<div class="msg-s">滨河路东段 · CAM 04 · 3 分 12 秒</div>' +
+      '</div>' +
+      '<span class="post-tape-play">▶</span>' +
+    '</div>';
+  }
+
   function feedThread(k) {
     var t = THREADS[k];
     var m = THREAD_META[k];
@@ -463,6 +477,7 @@
       (thumb ? '<figure class="fi-thumb"><img src="' + thumb + '" alt="帖子配图" onerror="this.parentNode.style.display=\'none\'"></figure>' : '') +
       '<h2 class="fi-title">' + (t.pinned ? '<span class="fi-pin">置顶</span>' : '') + esc(t.title) + '</h2>' +
       '<p class="fi-text">' + esc(t.desc) + '</p>' +
+      (t.tapePost ? tapeRowHtml() : '') +
       '<div class="fi-actions">' +
         '<span class="fi-state">' + esc(stateText) + '</span>' +
         '<span class="fi-ico">' + ICO.comment + '</span>' +
@@ -569,6 +584,7 @@
     }
     threadFrom = (state.scene === 'mine' || state.scene === 'messages') ? state.scene : 'hub';
     state.currentThread = key;
+    if (THREADS[key].tapePost && !state.tapeSeen) { openTape(); return; }
     go('thread');
   }
 
@@ -590,6 +606,8 @@
 
     if (t.img) html += mediaHtml(t);
 
+    if (t.tapePost) html += '<div class="thread-tape">' + tapeRowHtml() + '</div>';
+
     for (var i = 0; i <= max; i++) {
       var ch = t.chapters[i];
       if (!ch) break;
@@ -610,13 +628,15 @@
       }
     }
 
-    if (step >= t.chapters.length) {
+    if (t.closed) {
+      html += '<div class="thread-closed">评论已关闭</div>';
+    } else if (step >= t.chapters.length) {
       html += '<div class="thread-closed">本帖已被版主设为只读</div>';
     }
     html += '</div>';
     view.innerHTML = html;
 
-    if (step >= t.chapters.length) {
+    if (t.closed || step >= t.chapters.length) {
       setActions([{ label: '返回论坛首页', act: 'go-hub', cls: 'primary' }]);
     } else {
       var cur = t.chapters[step];
@@ -1370,7 +1390,10 @@
   }
 
   /* ---------------- 恢复的监控录像 ---------------- */
-  function openTape() { go('video'); }
+  function openTape() {
+    tapePostKey = 'tape';
+    go('video');
+  }
 
   function clearTapeTimers() {
     tapeTimers.forEach(function (t) { clearTimeout(t); });
@@ -1403,7 +1426,8 @@
         '</div>' +
         '<div class="tape-bar"><i id="tapeProg"></i></div>' +
       '</div>';
-    setActions([{ label: '关掉录像', act: 'tape-close' }]);
+    setActions([]);
+    if (tapePostKey) tapeTimers.push(setTimeout(startTape, 350));
   }
 
   function startTape() {
@@ -1442,8 +1466,25 @@
       tapeTimers.push(setTimeout(function () { tapeStep(s); }, s.t));
     });
     tapeTimers.push(setTimeout(function () {
+      if (tapePostKey) { finishTapePost(); return; }
       setActions([{ label: '重播', act: 'tape-replay' }, { label: '关掉录像', act: 'tape-close', cls: 'primary' }]);
     }, 21300));
+  }
+
+  function finishTapePost() {
+    var k = tapePostKey || 'tape';
+    var first = !state.tapeSeen;
+    state.tapeSeen = true;
+    if (first) state.round += 1;
+    state.threads[k] = 1;
+    state.done[k] = true;
+    state.threadAct[k] = Date.now();
+    tapePostKey = null;
+    state.currentThread = k;
+    threadFrom = 'hub';
+    clearTapeTimers();
+    save();
+    go('thread');
   }
 
   function tapeStep(s) {
@@ -1732,17 +1773,6 @@
         '</div>'
       };
     });
-    items.push({
-      at: -1,
-      html: '<div class="msg-item tape-msg" data-act="open-tape">' +
-        '<div class="msg-ico tape-ico">▣</div>' +
-        '<div class="msg-main">' +
-          '<div class="msg-t">恢复的监控录像</div>' +
-          '<div class="msg-s">滨河路东段 · CAM 04 · 3 分 12 秒</div>' +
-        '</div>' +
-        '<span class="msg-time">10月24日</span>' +
-      '</div>'
-    });
     items.sort(function (a, b) { return b.at - a.at; });
     view.innerHTML =
       '<div class="msg-page">' +
@@ -1803,7 +1833,10 @@
     else if (s === 'verdict') go('reason', { restore: true });
     else if (s === 'mine') go(mineFrom, { restore: true });
     else if (s === 'diary') go('mine', { restore: true });
-    else if (s === 'video') go('messages', { restore: true });
+    else if (s === 'video') {
+      if (tapePostKey) { state.currentThread = tapePostKey; go('thread'); }
+      else go('hub', { restore: true });
+    }
     else if (s === 'dm') go('messages', { restore: true });
     else go('hub', { restore: true });
   }
@@ -1867,7 +1900,7 @@
     if (s === 'visit' && !VISITS[state.currentVisit]) return 'hub';
     if (s === 'ending' && !state.ending) return 'hub';
     if (s === 'dm' && !state.dms[state.currentDm]) return 'messages';
-    if (['hub', 'thread', 'visit', 'reason', 'ending', 'verdict', 'mine', 'messages', 'dm', 'diary', 'video'].indexOf(s) < 0) return 'hub';
+    if (['hub', 'thread', 'visit', 'reason', 'ending', 'verdict', 'mine', 'messages', 'dm', 'diary'].indexOf(s) < 0) return 'hub';
     return s;
   }
 
