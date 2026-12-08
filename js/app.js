@@ -73,6 +73,7 @@
       shield: false,
       muted: false,
       threads: blankThreads(),
+      threadAct: {},
       picks: blankPicks(),
       done: blankDone(),
       evidenceSeen: false,
@@ -106,7 +107,7 @@
       Object.keys(d).forEach(function (k) {
         if (saved[k] !== undefined) d[k] = saved[k];
       });
-      ['threads', 'picks', 'done', 'visits', 'draft', 'dms', 'seenThreads'].forEach(function (k) {
+      ['threads', 'threadAct', 'picks', 'done', 'visits', 'draft', 'dms', 'seenThreads'].forEach(function (k) {
         if (!saved[k] || typeof saved[k] !== 'object') d[k] = defaultState()[k];
       });
       state = d;
@@ -486,14 +487,25 @@
 
     var feedHtml;
     var seen = state.seenThreads || (state.seenThreads = {});
+    var acts = state.threadAct || (state.threadAct = {});
+    var base = Date.now();
+    THREAD_ORDER.forEach(function (k, i) {
+      if (threadLocked(k)) return;
+      if (typeof acts[k] !== 'number') {
+        acts[k] = base - (THREAD_ORDER.length - 1 - i) * 60000;
+      }
+    });
     var unlockedKeys = THREAD_ORDER.filter(function (k) {
       if (threadLocked(k)) return false;
       if (filter !== 'all' && THREADS[k].board !== filter) return false;
       return true;
     });
-    var freshKeys = unlockedKeys.filter(function (k) { return !seen[k]; });
-    var restKeys = unlockedKeys.filter(function (k) { return !!seen[k]; });
-    feedHtml = freshKeys.concat(restKeys).map(feedThread).join('');
+    unlockedKeys.sort(function (a, b) {
+      var d = (acts[b] || 0) - (acts[a] || 0);
+      if (d) return d;
+      return THREAD_ORDER.indexOf(b) - THREAD_ORDER.indexOf(a);
+    });
+    feedHtml = unlockedKeys.map(feedThread).join('');
     unlockedKeys.forEach(function (k) { seen[k] = true; });
     save();
 
@@ -668,6 +680,7 @@
     state.round += 1;
     if (c.tension) bumpTension(c.tension);
     state.threads[key] = step + 1;
+    state.threadAct[key] = Date.now();
     if (state.threads[key] >= t.chapters.length) {
       state.done[key] = true;
     }
