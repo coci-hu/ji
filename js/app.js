@@ -1076,7 +1076,7 @@
     return '<div class="dm-row me"><div class="dm-bubble">' + esc(text) + '</div></div>';
   }
 
-  function suspectName(t) { return t === 'merchant' ? '老穆' : '环卫工一家'; }
+  function suspectName(t) { return t === 'merchant' ? '清真肉店店主' : '环卫工一家'; }
 
   var verdictSeq = 0;
   var verdictShown = 0;
@@ -1661,7 +1661,7 @@
     },
     qmg: {
       name: '吃货老张', ava: '张',
-      lines: ['你回帖问的那家老穆家，上个月就关门了。', '老穆搬去河对岸了，别去巷子里找他。'],
+      lines: ['你回帖问的那家清真肉店，上个月就关门了。', '店主搬去河对岸了，别去巷子里找他。'],
       replies: [
         { label: '他怎么突然搬了', mine: '他怎么突然搬了？', reply: '拆迁通知下来的第二天就搬了。连冰柜都没要。' },
         { label: '巷子里有什么', mine: '巷子里到底有什么？', reply: '晚上有人往河边拉东西。别问是谁，我没看清。' }
