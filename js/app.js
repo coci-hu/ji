@@ -486,6 +486,15 @@
     '</article>';
   }
 
+  function feedTime(k) {
+    var meta = THREAD_META[k];
+    var t = (meta && meta.time) || '';
+    if (t.indexOf('今天') === 0) return 9e15;
+    var m = /^(\d{2})-(\d{2})\s+(\d{2}):(\d{2})$/.exec(t);
+    if (!m) return 0;
+    return Date.UTC(2026, parseInt(m[1], 10) - 1, parseInt(m[2], 10), parseInt(m[3], 10), parseInt(m[4], 10));
+  }
+
   function renderHub() {
     state.scene = 'hub';
     var filter = state.boardFilter || 'all';
@@ -500,14 +509,6 @@
 
     var feedHtml;
     var seen = state.seenThreads || (state.seenThreads = {});
-    var acts = state.threadAct || (state.threadAct = {});
-    var base = Date.now();
-    THREAD_ORDER.forEach(function (k, i) {
-      if (threadLocked(k)) return;
-      if (typeof acts[k] !== 'number') {
-        acts[k] = base - (THREAD_ORDER.length - 1 - i) * 60000;
-      }
-    });
     var unlockedKeys = THREAD_ORDER.filter(function (k) {
       if (threadLocked(k)) return false;
       if (filter !== 'all' && THREADS[k].board !== filter) return false;
@@ -516,7 +517,7 @@
     unlockedKeys.sort(function (a, b) {
       var pa = THREADS[a].pinned ? 1 : 0, pb = THREADS[b].pinned ? 1 : 0;
       if (pa !== pb) return pb - pa;
-      var d = (acts[b] || 0) - (acts[a] || 0);
+      var d = feedTime(b) - feedTime(a);
       if (d) return d;
       return THREAD_ORDER.indexOf(a) - THREAD_ORDER.indexOf(b);
     });
@@ -524,16 +525,8 @@
     unlockedKeys.forEach(function (k) { seen[k] = true; });
     save();
 
-    var readPosts = THREAD_ORDER.filter(function (k) { return (state.threads[k] || 0) > 0; }).length;
-    var unlocked = unlockedThreadCount();
-    var pct = Math.round(readPosts / THREAD_ORDER.length * 100);
-
     view.innerHTML =
       '<div class="market">' +
-        '<div class="story-bar">' +
-          '<div class="sb-top"><b>故事线</b><span>已解锁 ' + unlocked + '/' + THREAD_ORDER.length + ' 帖　已读 ' + readPosts + ' 帖</span></div>' +
-          '<div class="sb-track"><i style="width:' + pct + '%"></i></div>' +
-        '</div>' +
         '<div class="mt-tabs">' + tabsHtml + '</div>' +
         '<div class="feed">' + feedHtml + '</div>' +
         '<p class="hub-tip">论坛里说的都只是同学之间的传闻。备忘录会区分【客观物证】【网络传闻】【主观猜想】。本作人物、地点、案件全部为架空虚构。</p>' +
@@ -1343,12 +1336,6 @@
         '</div>' +
         '<div class="tabs" id="memoTabs">' + memoFiltersHtml() + '</div>' +
         '<div class="memo-list" id="memoList">' + memoListHtml() + '</div>' +
-        '<div class="mine-sec">' +
-          '<div class="switch-row">' +
-            '<div><div class="sr-t">声音</div><div class="sr-s">环境低频与心跳</div></div>' +
-            '<button class="switch ' + (state.muted ? '' : 'on') + '" data-act="toggle-sound" data-switch="sound" aria-label="声音"></button>' +
-          '</div>' +
-        '</div>' +
         '<div class="mine-actions">' +
           '<button class="act primary" data-act="go-reason">撰写推理</button>' +
           '<button class="act" data-act="confirm-restart">重新开始</button>' +
@@ -1875,7 +1862,6 @@
       case 'enter-bbs': enterBbs(); break;
       case 'back-to-news': closeModal(); go('hub'); newsLayer.classList.remove('hide'); break;
       case 'toggle-shield': toggleShield(); break;
-      case 'toggle-sound': toggleSound(); break;
       case 'tab-market': go('hub', { restore: true }); break;
       case 'tab-memo': go('messages'); break;
       case 'tab-mine': openMinePage('hub'); break;
@@ -1917,17 +1903,6 @@
       renderThread();
       view.scrollTop = keep;
     }
-  }
-
-  function toggleSound() {
-    state.muted = !state.muted;
-    save();
-    updateChrome();
-    Array.prototype.forEach.call(document.querySelectorAll('[data-switch="sound"]'), function (sw) {
-      sw.classList.toggle('on', !state.muted);
-    });
-    if (state.muted) { stopAmbient(); toast('已静音'); }
-    else { startAmbient(); toast('声音已开启'); }
   }
 
   document.addEventListener('click', function (e) {
