@@ -388,23 +388,23 @@
   ];
 
   var THREAD_META = {
-    case:      { author: '版主·夜巡', badge: '版主', time: '11-02 09:14', ava: '夜' },
-    tape:      { author: '匿名 0917', badge: '监控室', time: '11-02 23:47', ava: '匿' },
-    news:      { author: '南郊晚报·程', badge: '媒体', time: '11-02 08:50', ava: '报' },
+    case:      { author: '版主·夜巡', badge: '版主', time: '11-06 09:14', ava: '夜' },
+    tape:      { author: '匿名 0917', badge: '监控室', time: '11-06 23:47', ava: '匿' },
+    news:      { author: '南郊晚报·程', badge: '媒体', time: '11-06 08:50', ava: '报' },
     dorm:      { author: '匿名 3321', badge: '本科生', time: '11-02 21:10', ava: '匿' },
     quarrel:   { author: '匿名 2044', badge: '同层', time: '11-02 22:05', ava: '匿' },
-    qmg:       { author: '吃货老张', badge: '本地人', time: '11-03 12:02', ava: '张' },
-    tree:      { author: '匿名', badge: '树洞', time: '11-03 01:12', ava: '洞' },
-    river:     { author: '夜航船', badge: '灵异版', time: '11-03 00:31', ava: '船' },
-    missing:   { author: '小满', badge: '室友', time: '11-03 18:20', ava: '满' },
-    classmate: { author: '陈默', badge: '同班', time: '11-03 20:10', ava: '默' },
-    camera:    { author: '阿哲', badge: '值班学生', time: '11-04 00:40', ava: '哲' },
-    counsel:   { author: '周医生', badge: '咨询中心', time: '11-04 08:30', ava: '周' },
-    market2:   { author: '收废品老刘', badge: '本地人', time: '11-04 12:10', ava: '刘' },
-    window:    { author: '守桥人', badge: '灵异版', time: '11-04 23:41', ava: '桥' },
-    voice:     { author: '匿名 0714', badge: '新注册', time: '11-05 02:14', ava: '7' },
-    letter:    { author: '匿名', badge: '树洞', time: '11-05 10:02', ava: '信' },
-    prank:     { author: '匿名 0000', badge: '新注册', time: '11-03 00:00', ava: '0' },
+    qmg:       { author: '吃货老张', badge: '本地人', time: '11-06 12:02', ava: '张' },
+    tree:      { author: '匿名', badge: '树洞', time: '11-04 21:12', ava: '洞' },
+    river:     { author: '夜航船', badge: '灵异版', time: '11-06 15:31', ava: '船' },
+    missing:   { author: '小满', badge: '室友', time: '11-04 18:20', ava: '满' },
+    classmate: { author: '陈默', badge: '同班', time: '11-04 20:10', ava: '默' },
+    camera:    { author: '阿哲', badge: '值班学生', time: '11-04 20:40', ava: '哲' },
+    counsel:   { author: '周医生', badge: '咨询中心', time: '11-04 20:30', ava: '周' },
+    market2:   { author: '收废品老刘', badge: '本地人', time: '11-06 12:10', ava: '刘' },
+    window:    { author: '守桥人', badge: '灵异版', time: '11-06 23:41', ava: '桥' },
+    voice:     { author: '匿名 0714', badge: '新注册', time: '11-07 02:14', ava: '7' },
+    letter:    { author: '匿名', badge: '树洞', time: '11-07 10:02', ava: '信' },
+    prank:     { author: '匿名 0000', badge: '新注册', time: '11-07 00:00', ava: '0' },
     final:     { author: '匿名 0000', badge: '该账号不存在', time: '今天 03:14', ava: '0' }
   };
 
@@ -1021,22 +1021,22 @@
 
   var VERDICT_STORY = {
     cleaner: [
-      '10月24日晚上九点四十，林琴拎着白色帆布袋走进青穆巷。她在肉店门口停了一会儿，最后什么也没买。',
+      '11月2日晚上十点半，林琴拎着白色帆布袋走进青穆巷。她在肉店门口停了一会儿，最后什么也没买。',
       '十一点五十九分，宿舍门禁刷开了，但监控里没有人上楼。那一次刷卡用的，是本该放在传达室里的备用卡。',
       '凌晨两点，滨河路东段灭了一盏灯。一个穿反光背心的人推着保洁车从桥下出来，车上盖着黑色防水布。她每天都走这条路，没有人会多看她一眼。',
-      '五点四十，她第一个「发现」了冬青丛下的袋子。五点五十二，那部没有实名登记的老年机拨出了报警电话。四十七秒，够她把该说的说完。',
+      '11月6日五点，她第一个「发现」了冬青丛下的袋子。五点十二，那部没有实名登记的老年机拨出了报警电话。四十七秒，够她把该说的说完。',
       '她不是在发现现场。她是在确认现场。至于林琴，最后一次出现在监控里，是跟着那辆保洁车走进了桥洞下面。'
     ],
     merchant: [
-      '10月24日傍晚六点四十七分，林琴在青穆巷「老穆牛羊肉」买了八十六块钱的牛腩和羊腿，小票还在她口袋里。',
+      '11月2日傍晚六点四十七分，林琴在青穆巷「老穆牛羊肉」买了八十六块钱的牛腩和羊腿，小票还在她口袋里。',
       '那天夜里，巷子里的灯坏了两盏。拆迁公告贴在卷帘门上，最后期限是十一月十五号。',
       '十一点以后，店里的绞肉机响了很久。隔壁修车铺的人以为他在赶最后一批货。',
-      '凌晨，一辆没有挂牌的面包车停在巷口。有人把三只旧旅行袋搬上车，袋口系得很紧，像系惯了的人。',
-      '五点四十，第一只袋子出现在滨河路东段的冬青丛下。切面平整，走向连贯，顺着骨缝下刀的人，知道自己在做什么。林琴的手机第二天在排水沟里被找到，卡已经被拔走了。'
+      '11月6日凌晨，一辆没有挂牌的面包车停在巷口。有人把三只旧旅行袋搬上车，袋口系得很紧，像系惯了的人。',
+      '11月6日五点，第一只袋子出现在滨河路东段的冬青丛下。切面平整，走向连贯，顺着骨缝下刀的人，知道自己在做什么。林琴的手机几天后在排水沟里被找到，卡已经被拔走了。'
     ],
     watcher: [
       '你选了那些不像线索的线索：窗户里的照片、四十七秒的录音、名单最后一行。',
-      '照片是从你宿舍对面拍的。拍摄时间昨晚二十三点四十一。玻璃反光里举着手机的人，穿的是和你一样的外套。',
+      '照片是从你宿舍对面拍的。拍摄时间二十三点四十一。玻璃反光里举着手机的人，穿的是和你一样的外套。',
       '名单最上面是林琴，往下是几个已经三天没有上线的 ID，最后一行是你的论坛 ID，墨迹还没干。',
       '凌晨两点十四分，那段语音发进了你的私信。背景里有拖拽声。最后三秒，有人在叫你的名字。',
       '你以为你是在论坛里找凶手。其实从你回复第一帖开始，你就已经在名单上了。现在你写完推理，点了提交。名单的最后一行，该落笔了。'
@@ -1415,7 +1415,7 @@
           '<div class="tape-osd">' +
             '<span class="ts-cam">CAM 04 · 滨河路东段</span>' +
             '<span class="ts-rec"><i></i>REC</span>' +
-            '<span class="ts-clock" id="tapeClock">2026-10-24 23:47:12</span>' +
+            '<span class="ts-clock" id="tapeClock">2026-11-02 23:47:12</span>' +
           '</div>' +
           '<div class="tape-static" id="tapeStatic"></div>' +
           '<div class="tape-tear" id="tapeTear"></div>' +
@@ -1447,7 +1447,7 @@
     walker.className = 'tape-walker';
     face.className = 'tape-face';
     if (prog) prog.style.width = '0%';
-    if (clock) clock.textContent = '2026-10-24 23:47:12';
+    if (clock) clock.textContent = '2026-11-02 23:47:12';
     var steps = [
       { t: 300, prog: 3 },
       { t: 1000, walker: 's1', clock: '23:47:15', prog: 8 },
@@ -1528,9 +1528,9 @@
       screen.classList.remove('glitch', 'shake');
       walker.className = 'tape-walker';
       face.className = 'tape-face';
-      if (clock) clock.textContent = '2026-10-24 23:47:12';
+      if (clock) clock.textContent = '2026-11-02 23:47:12';
     }
-    if (clock && s.clock) clock.textContent = '2026-10-24 ' + s.clock;
+    if (clock && s.clock) clock.textContent = '2026-11-02 ' + s.clock;
     if (s.stinger) scareStinger();
     if (s.beat) heartbeat();
   }
