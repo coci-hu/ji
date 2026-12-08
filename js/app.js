@@ -111,6 +111,7 @@
         if (!saved[k] || typeof saved[k] !== 'object') d[k] = defaultState()[k];
       });
       state = d;
+      state.shield = false;
       THREAD_ORDER.forEach(function (k) {
         if (typeof state.threads[k] !== 'number') state.threads[k] = 0;
         if (!Array.isArray(state.picks[k])) state.picks[k] = [];
@@ -305,11 +306,7 @@
       '<div class="modal-body">' +
         '<h3>虚构声明与内容提示</h3>' +
         '<p>本作人物、地点、案件<strong>全部为架空虚构</strong>，与现实事件无关。</p>' +
-        '<p>部分内容含心理惊悚、打码的血腥暗示与恐吓信息，可能引起不适。你可以随时开启内容屏蔽，屏蔽后所有猎奇图片只以文字描述呈现。</p>' +
-        '<div class="switch-row">' +
-          '<div><div class="sr-t">恐怖内容屏蔽</div><div class="sr-s">开启后不显示任何猎奇图片</div></div>' +
-          '<button class="switch ' + (state.shield ? 'on' : '') + '" data-act="toggle-shield" aria-label="恐怖内容屏蔽"></button>' +
-        '</div>' +
+        '<p>部分内容含心理惊悚、打码的血腥暗示与恐吓信息，可能引起不适。请自行判断是否继续。</p>' +
         '<p class="warn-line" style="margin-top:10px;">所有结局都只是你的个人推理，本案没有标准答案。</p>' +
       '</div>' +
       '<div class="modal-ops">' +
@@ -392,6 +389,7 @@
     case:      { author: '版主·夜巡', badge: '版主', time: '11-02 09:14', ava: '夜' },
     news:      { author: '南郊晚报·程', badge: '媒体', time: '11-02 08:50', ava: '报' },
     dorm:      { author: '匿名 3321', badge: '本科生', time: '11-02 21:10', ava: '匿' },
+    quarrel:   { author: '匿名 2044', badge: '同层', time: '11-02 22:05', ava: '匿' },
     qmg:       { author: '吃货老张', badge: '本地人', time: '11-03 12:02', ava: '张' },
     tree:      { author: '匿名', badge: '树洞', time: '11-03 01:12', ava: '洞' },
     river:     { author: '夜航船', badge: '灵异版', time: '11-03 00:31', ava: '船' },
@@ -501,9 +499,11 @@
       return true;
     });
     unlockedKeys.sort(function (a, b) {
+      var pa = THREADS[a].pinned ? 1 : 0, pb = THREADS[b].pinned ? 1 : 0;
+      if (pa !== pb) return pb - pa;
       var d = (acts[b] || 0) - (acts[a] || 0);
       if (d) return d;
-      return THREAD_ORDER.indexOf(b) - THREAD_ORDER.indexOf(a);
+      return THREAD_ORDER.indexOf(a) - THREAD_ORDER.indexOf(b);
     });
     feedHtml = unlockedKeys.map(feedThread).join('');
     unlockedKeys.forEach(function (k) { seen[k] = true; });
@@ -675,12 +675,18 @@
     var c = t.chapters[step].choices[i];
     if (!c) return;
     var unlockedBefore = unlockedThreadCount();
+    var lockedBefore = {};
+    THREAD_ORDER.forEach(function (k) { lockedBefore[k] = threadLocked(k); });
     if (!Array.isArray(state.picks[key])) state.picks[key] = [];
     state.picks[key][step] = i;
     state.round += 1;
     if (c.tension) bumpTension(c.tension);
     state.threads[key] = step + 1;
-    state.threadAct[key] = Date.now();
+    var now = Date.now();
+    state.threadAct[key] = now;
+    THREAD_ORDER.forEach(function (k) {
+      if (lockedBefore[k] && !threadLocked(k)) state.threadAct[k] = now + 1;
+    });
     if (state.threads[key] >= t.chapters.length) {
       state.done[key] = true;
     }
@@ -1318,10 +1324,6 @@
         '<div class="tabs" id="memoTabs">' + memoFiltersHtml() + '</div>' +
         '<div class="memo-list" id="memoList">' + memoListHtml() + '</div>' +
         '<div class="mine-sec">' +
-          '<div class="switch-row">' +
-            '<div><div class="sr-t">恐怖内容屏蔽</div><div class="sr-s">开启后不显示任何猎奇图片</div></div>' +
-            '<button class="switch ' + (state.shield ? 'on' : '') + '" data-act="toggle-shield" data-switch="shield" aria-label="恐怖内容屏蔽"></button>' +
-          '</div>' +
           '<div class="switch-row">' +
             '<div><div class="sr-t">声音</div><div class="sr-s">环境低频与心跳</div></div>' +
             '<button class="switch ' + (state.muted ? '' : 'on') + '" data-act="toggle-sound" data-switch="sound" aria-label="声音"></button>' +
