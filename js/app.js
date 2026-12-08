@@ -404,6 +404,10 @@
     camera:    { author: '阿哲', badge: '值班学生', time: '11-04 20:40', ava: '哲' },
     counsel:   { author: '周医生', badge: '咨询中心', time: '11-04 20:30', ava: '周' },
     market2:   { author: '收废品老刘', badge: '本地人', time: '11-06 12:10', ava: '刘' },
+    romance:   { author: '匿名 5502', badge: '本科生', time: '11-06 10:31', ava: '匿' },
+    proxy:     { author: '匿名 6011', badge: '本科生', time: '11-06 07:48', ava: '匿' },
+    idle:      { author: '匿名 4022', badge: '本科生', time: '11-05 20:12', ava: '匿' },
+    delivery:  { author: '匿名 8830', badge: '本科生', time: '11-05 12:40', ava: '匿' },
     window:    { author: '守桥人', badge: '灵异版', time: '11-06 23:41', ava: '桥' },
     voice:     { author: '匿名 0714', badge: '新注册', time: '11-07 02:14', ava: '7' },
     letter:    { author: '匿名', badge: '树洞', time: '11-07 10:02', ava: '信' },
@@ -1070,66 +1074,111 @@
 
   function suspectName(t) { return t === 'merchant' ? '老穆' : '环卫工一家'; }
 
-  function renderVerdict() {
-    state.scene = 'verdict';
+  var verdictSeq = 0;
+
+  function verdictBeats() {
     var first = state.verdictFirst === 'merchant' ? 'merchant' : 'cleaner';
     var second = first === 'cleaner' ? 'merchant' : 'cleaner';
     var v = state.verdict;
-    var rows = verdictThem('你提交的推理稿，我收到了。') +
-      verdictThem('按你选的线索，我把你写不下去的那部分补完了。') +
-      verdictThem('你相信' + suspectName(first) + '是真正的凶手对吧？');
-
+    var beats = [
+      { side: 'them', text: '你提交的推理稿，我收到了。' },
+      { side: 'them', text: '按你选的线索，我把你写不下去的那部分补完了。' },
+      { side: 'them', text: '你相信' + suspectName(first) + '是真正的凶手对吧？' }
+    ];
     if (v === 'b1') {
-      rows += verdictMe('我相信。');
-      VERDICT_STORY[first].forEach(function (p) { rows += verdictThem(p); });
-      rows += verdictThem('故事就是这样。');
+      beats.push({ side: 'me', text: '我相信。' });
+      VERDICT_STORY[first].forEach(function (p) { beats.push({ side: 'them', text: p }); });
+      beats.push({ side: 'them', text: '故事就是这样。' });
     } else if (v === 'd1') {
-      rows += verdictMe('我不相信，我觉得另有其人。');
-      rows += verdictThem('是不是' + suspectName(second) + '？');
+      beats.push({ side: 'me', text: '我不相信，我觉得另有其人。' });
+      beats.push({ side: 'them', text: '是不是' + suspectName(second) + '？' });
     } else if (v === 'b2') {
-      rows += verdictMe('我不相信，我觉得另有其人。');
-      rows += verdictThem('是不是' + suspectName(second) + '？');
-      rows += verdictMe('我相信。');
-      VERDICT_STORY[second].forEach(function (p) { rows += verdictThem(p); });
-      rows += verdictThem('故事就是这样。');
+      beats.push({ side: 'me', text: '我不相信，我觉得另有其人。' });
+      beats.push({ side: 'them', text: '是不是' + suspectName(second) + '？' });
+      beats.push({ side: 'me', text: '我相信。' });
+      VERDICT_STORY[second].forEach(function (p) { beats.push({ side: 'them', text: p }); });
+      beats.push({ side: 'them', text: '故事就是这样。' });
     } else if (v === 'd2' || v === 'ask') {
-      rows += verdictMe('我不相信，我觉得另有其人。');
-      rows += verdictThem('是不是' + suspectName(second) + '？');
-      rows += verdictMe('我也不相信。');
-      if (v === 'ask') rows += verdictThem('你觉得这个人究竟是谁？');
+      beats.push({ side: 'me', text: '我不相信，我觉得另有其人。' });
+      beats.push({ side: 'them', text: '是不是' + suspectName(second) + '？' });
+      beats.push({ side: 'me', text: '我也不相信。' });
+      if (v === 'ask') beats.push({ side: 'them', text: '你觉得这个人究竟是谁？' });
     }
+    return beats;
+  }
 
+  function verdictActions(v) {
+    if (!v) {
+      return [
+        { label: '我不相信，另有其人', act: 'verdict-deny-first' },
+        { label: '我相信', act: 'verdict-believe-first', cls: 'primary' }
+      ];
+    }
+    if (v === 'd1') {
+      return [
+        { label: '我还是不相信', act: 'verdict-deny-both' },
+        { label: '我相信', act: 'verdict-believe-second', cls: 'primary' }
+      ];
+    }
+    return [];
+  }
+
+  function verdictAfterBeats(v, seq) {
+    if (state.scene !== 'verdict' || seq !== verdictSeq) return;
+    setActions(verdictActions(v));
+    if (v === 'b1' || v === 'b2') {
+      var first = state.verdictFirst === 'merchant' ? 'merchant' : 'cleaner';
+      var type = v === 'b1' ? first : (first === 'cleaner' ? 'merchant' : 'cleaner');
+      if (state.scene !== 'verdict' || state.verdict !== v) return;
+      playVerdictScare(type, function () {
+        if (state.scene === 'verdict') go('ending');
+      });
+    } else if (v === 'd2') {
+      if (state.scene !== 'verdict' || state.verdict !== 'd2') return;
+      playVerdictScare('mask', function () {
+        state.verdict = 'ask';
+        save();
+        renderVerdict();
+      });
+    } else if (v === 'ask') {
+      setTimeout(function () {
+        if (state.scene === 'verdict' && state.verdict === 'ask') go('ending');
+      }, 3000);
+    }
+  }
+
+  function renderVerdict() {
+    state.scene = 'verdict';
+    var v = state.verdict;
+    var beats = verdictBeats();
+    var seq = ++verdictSeq;
     view.innerHTML =
       '<div class="dm-page verdict-page">' +
         '<div class="dm-req">未知账号通过你的推理稿添加了你</div>' +
         '<div class="dm-day">今天 00:07</div>' +
-        rows +
+        '<div id="verdictRows"></div>' +
       '</div>';
-
-    if (!v) {
-      setActions([
-        { label: '我不相信，另有其人', act: 'verdict-deny-first' },
-        { label: '我相信', act: 'verdict-believe-first', cls: 'primary' }
-      ]);
-    } else if (v === 'd1') {
-      setActions([
-        { label: '我还是不相信', act: 'verdict-deny-both' },
-        { label: '我相信', act: 'verdict-believe-second', cls: 'primary' }
-      ]);
-    } else {
-      setActions([]);
-      if (v === 'b1' || v === 'b2' || v === 'd2') {
-        setTimeout(function () {
-          if (state.scene === 'verdict' && state.verdict === v && !verdictScareEl) go('ending');
-        }, 6000);
+    setActions([]);
+    var rowsEl = document.getElementById('verdictRows');
+    function step(i) {
+      if (state.scene !== 'verdict' || seq !== verdictSeq) return;
+      if (i >= beats.length) {
+        view.scrollTop = view.scrollHeight;
+        verdictAfterBeats(v, seq);
+        return;
       }
-      if (v === 'ask') {
-        setTimeout(function () {
-          if (state.scene === 'verdict' && state.verdict === 'ask') go('ending');
-        }, 3600);
+      var b = beats[i];
+      rowsEl.insertAdjacentHTML('beforeend', b.side === 'me' ? verdictMe(b.text) : verdictThem(b.text));
+      view.scrollTop = view.scrollHeight;
+      var wait;
+      if (i === beats.length - 1) {
+        wait = (v === 'b1' || v === 'b2' || v === 'd2') ? 3000 : 800;
+      } else {
+        wait = b.side === 'me' ? 620 : Math.min(2400, 560 + b.text.length * 28);
       }
+      setTimeout(function () { step(i + 1); }, wait);
     }
-    view.scrollTop = view.scrollHeight;
+    setTimeout(function () { step(0); }, 400);
   }
 
   function verdictDenyFirst() {
@@ -1172,12 +1221,6 @@
     state.ending = state.verdictFirst;
     save();
     renderVerdict();
-    setTimeout(function () {
-      if (state.scene !== 'verdict') return;
-      playVerdictScare(state.verdictFirst, function () {
-        if (state.scene === 'verdict') go('ending');
-      });
-    }, 5200);
   }
 
   function verdictBelieveSecond() {
@@ -1188,12 +1231,6 @@
     state.ending = second;
     save();
     renderVerdict();
-    setTimeout(function () {
-      if (state.scene !== 'verdict') return;
-      playVerdictScare(second, function () {
-        if (state.scene === 'verdict') go('ending');
-      });
-    }, 5200);
   }
 
   function verdictDenyBoth() {
@@ -1202,14 +1239,6 @@
     state.ending = 'mask';
     save();
     renderVerdict();
-    setTimeout(function () {
-      if (state.scene !== 'verdict') return;
-      playVerdictScare('mask', function () {
-        state.verdict = 'ask';
-        save();
-        renderVerdict();
-      });
-    }, 1800);
   }
 
   function horrorLaugh() {

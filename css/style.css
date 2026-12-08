@@ -609,6 +609,8 @@ h1,h2,h3,p{margin:0;}
 .dm-day{text-align:center;font-size:9.5px;color:var(--faint);letter-spacing:.06em;margin:10px 0 16px;}
 .dm-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:13px;}
 .dm-row.me{flex-direction:row-reverse;}
+.verdict-page .dm-row{animation:dmPop .32s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes dmPop{from{opacity:0;transform:translateY(9px) scale(.985);}to{opacity:1;transform:none;}}
 .dm-ava{
   width:32px;height:32px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;
   font-size:11px;font-weight:600;background:var(--soft);color:var(--sub);
@@ -918,6 +920,10 @@ h1,h2,h3,p{margin:0;}
 .ava-voice{background:linear-gradient(140deg,#3a2f4a,#14101c);}
 .ava-letter{background:linear-gradient(140deg,#4a4030,#19150e);}
 .ava-final{background:linear-gradient(140deg,#4a2b2b,#180c0c);}
+.ava-romance{background:linear-gradient(140deg,#4a3a44,#181217);}
+.ava-proxy{background:linear-gradient(140deg,#37424a,#12181c);}
+.ava-idle{background:linear-gradient(140deg,#3f4034,#161711);}
+.ava-delivery{background:linear-gradient(140deg,#33404a,#10161b);}
 .msg-ico.dm-ico-news,.dm-ava.dm-ico-news{background:rgba(47,98,133,.1);color:#2f6285;}
 .msg-ico.dm-ico-missing,.dm-ava.dm-ico-missing{background:rgba(176,106,31,.12);color:#a8621c;}
 .msg-ico.dm-ico-classmate,.dm-ava.dm-ico-classmate{background:rgba(14,166,110,.1);color:#0e9f6e;}
