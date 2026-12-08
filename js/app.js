@@ -1060,6 +1060,7 @@
     state.ending = state.verdictFirst;
     state.endingFrom = 'reason';
     state.verdict = null;
+    verdictShown = 0;
     scrollPos['reason'] = view.scrollTop;
     go('verdict');
     chime();
@@ -1078,6 +1079,7 @@
   function suspectName(t) { return t === 'merchant' ? '老穆' : '环卫工一家'; }
 
   var verdictSeq = 0;
+  var verdictShown = 0;
 
   function verdictBeats() {
     var first = state.verdictFirst === 'merchant' ? 'merchant' : 'cleaner';
@@ -1155,14 +1157,24 @@
     var v = state.verdict;
     var beats = verdictBeats();
     var seq = ++verdictSeq;
-    view.innerHTML =
-      '<div class="dm-page verdict-page">' +
-        '<div class="dm-req">未知账号通过你的推理稿添加了你</div>' +
-        '<div class="dm-day">今天 00:07</div>' +
-        '<div id="verdictRows"></div>' +
-      '</div>';
-    setActions([]);
     var rowsEl = document.getElementById('verdictRows');
+    var fresh = !rowsEl;
+    if (fresh) {
+      verdictShown = 0;
+      view.innerHTML =
+        '<div class="dm-page verdict-page">' +
+          '<div class="dm-req">未知账号通过你的推理稿添加了你</div>' +
+          '<div class="dm-day">今天 00:07</div>' +
+          '<div id="verdictRows"></div>' +
+        '</div>';
+      rowsEl = document.getElementById('verdictRows');
+    }
+    var from = Math.min(verdictShown, beats.length);
+    setActions([]);
+    if (beats.length <= from) {
+      setActions(verdictActions(v));
+      return;
+    }
     function step(i) {
       if (state.scene !== 'verdict' || seq !== verdictSeq) return;
       if (i >= beats.length) {
@@ -1172,6 +1184,7 @@
       }
       var b = beats[i];
       rowsEl.insertAdjacentHTML('beforeend', b.side === 'me' ? verdictMe(b.text) : verdictThem(b.text));
+      verdictShown = i + 1;
       view.scrollTop = view.scrollHeight;
       var wait;
       if (i === beats.length - 1) {
@@ -1181,7 +1194,7 @@
       }
       setTimeout(function () { step(i + 1); }, wait);
     }
-    setTimeout(function () { step(0); }, 400);
+    setTimeout(function () { step(from); }, fresh ? 400 : 520);
   }
 
   function verdictDenyFirst() {
