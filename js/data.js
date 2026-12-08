@@ -491,8 +491,8 @@ const THREADS = {
           { name: '匿名 1203', time: '11-06 15:40',
             text: '一个肉铺，为什么要用那么多消毒水。' }
         ],
-        img: 'assets/butcher.jpg',
-        imgCap: '青穆巷最里面那家肉铺。卷帘门只拉起一半。',
+        img: 'assets/market_h.jpg',
+        imgCap: '老穆家的操作间。灯亮着，案板上还摆着刀。',
         choices: [
           { label: '收起帖子', mine: null, goHub: true },
           { label: '回复：他现在还在里面吗', mine: '老穆现在还在里面吗？', tension: 2 },
@@ -836,7 +836,7 @@ const THREADS = {
           { name: '收废品老刘', badge: '本地人', time: '11-06 12:25', clues: ['r3'],
             text: '他开了辆面包车，没挂牌。' }
         ],
-        img: 'assets/market_h.jpg',
+        img: 'assets/market.jpg',
         imgCap: '旧货市场角落。剩下的旅行袋堆在一起，绳子上还沾着水。',
         choices: [
           { label: '继续往下翻', mine: null },
