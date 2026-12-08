@@ -476,7 +476,6 @@
       '</div>' +
       (thumb ? '<figure class="fi-thumb"><img src="' + thumb + '" alt="帖子配图" onerror="this.parentNode.style.display=\'none\'"></figure>' : '') +
       '<h2 class="fi-title">' + (t.pinned ? '<span class="fi-pin">置顶</span>' : '') + esc(t.title) + '</h2>' +
-      '<p class="fi-text">' + esc(t.desc) + '</p>' +
       (t.tapePost ? tapeRowHtml() : '') +
       '<div class="fi-actions">' +
         '<span class="fi-state">' + esc(stateText) + '</span>' +
