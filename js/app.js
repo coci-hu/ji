@@ -1547,16 +1547,16 @@
               ' 步　·　状态 ' + mood + '</div>' +
           '</div>' +
         '</div>' +
+        '<div class="mine-actions">' +
+          '<button class="act primary" data-act="go-reason">撰写推理</button>' +
+          '<button class="act" data-act="confirm-restart">重新开始</button>' +
+        '</div>' +
         '<div class="memo-head">' +
           '<b>证据备忘录</b>' +
           '<span class="dh-count" id="memoCount">' + state.clues.length + ' / ' + TOTAL_CLUES + '</span>' +
         '</div>' +
         '<div class="tabs" id="memoTabs">' + memoFiltersHtml() + '</div>' +
         '<div class="memo-list" id="memoList">' + memoListHtml() + '</div>' +
-        '<div class="mine-actions">' +
-          '<button class="act primary" data-act="go-reason">撰写推理</button>' +
-          '<button class="act" data-act="confirm-restart">重新开始</button>' +
-        '</div>' +
       '</div>';
     setActions([]);
   }
