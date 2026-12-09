@@ -187,9 +187,15 @@
     var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 86.7;
     var g2 = ctx.createGain(); g2.gain.value = 0.32;
     o1.connect(ambGain); o2.connect(g2); g2.connect(ambGain);
-    o1.start(); o2.start();
+    var ns = ctx.createBufferSource();
+    ns.buffer = noiseBuffer(ctx);
+    ns.loop = true;
+    var nlp = ctx.createBiquadFilter(); nlp.type = 'lowpass'; nlp.frequency.value = 260;
+    var ng = ctx.createGain(); ng.gain.value = 0.5;
+    ns.connect(nlp); nlp.connect(ng); ng.connect(ambGain);
+    o1.start(); o2.start(); ns.start();
     try { ambGain.gain.linearRampToValueAtTime(0.018, ctx.currentTime + 4); } catch (e) {}
-    ambOsc = [o1, o2];
+    ambOsc = [o1, o2, ns];
     ambientOn = true;
   }
 
@@ -204,19 +210,28 @@
     ambientOn = false;
   }
 
-  function heartbeat() {
+  /* 连续心跳：n 次，越跳越快、越跳越重 */
+  function heartbeat(n) {
     var ctx = audioCtx();
     if (!ctx) return;
-    var t = ctx.currentTime;
-    [[0, 56, 0.3], [0.3, 48, 0.22]].forEach(function (p) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = p[1];
-      g.gain.setValueAtTime(0.0001, t + p[0]);
-      g.gain.linearRampToValueAtTime(p[2], t + p[0] + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + p[0] + 0.24);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t + p[0]); o.stop(t + p[0] + 0.28);
-    });
+    if (n === true || n == null) n = 1;
+    var t0 = ctx.currentTime + 0.02;
+    for (var i = 0; i < n; i++) {
+      var gap = Math.max(0.62, 1.02 - i * 0.07);
+      var peak = Math.min(0.42, 0.26 + i * 0.03);
+      [[0, 56, peak], [0.26, 45, peak * 0.72], [0.52, 52, peak * 0.38]].forEach(function (p) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(p[1], t0 + p[0]);
+        o.frequency.exponentialRampToValueAtTime(p[1] * 0.72, t0 + p[0] + 0.2);
+        g.gain.setValueAtTime(0.0001, t0 + p[0]);
+        g.gain.linearRampToValueAtTime(p[2], t0 + p[0] + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[0] + 0.26);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0 + p[0]); o.stop(t0 + p[0] + 0.3);
+      });
+      t0 += gap;
+    }
   }
 
   function chime() {
@@ -234,6 +249,83 @@
     });
   }
 
+  /* 雪花噪声：模糊、低沉的白噪，模拟坏掉的监控与故障设备 */
+  var noiseBuf = null;
+  function noiseBuffer(ctx) {
+    if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
+    var len = Math.floor(ctx.sampleRate * 1.5);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    noiseBuf = buf;
+    return buf;
+  }
+
+  function staticNoise(dur, vol, cutoff) {
+    var ctx = audioCtx();
+    if (!ctx) return;
+    dur = dur || 0.4; vol = vol || 0.05; cutoff = cutoff || 1200;
+    var t = ctx.currentTime;
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx);
+    src.loop = true;
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff;
+    var g = ctx.createGain();
+    var atk = Math.min(0.06, dur * 0.3);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(atk + 0.03, dur));
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
+    src.start(t); src.stop(t + dur + 0.06);
+  }
+
+  /* 电脑故障：短促爆音加断续电流 */
+  function glitchBurst() {
+    var ctx = audioCtx();
+    if (!ctx) return;
+    staticNoise(0.22, 0.15, 5200);
+    var t = ctx.currentTime;
+    for (var i = 0; i < 5; i++) {
+      var tt = t + 0.04 + i * 0.055;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1800 - i * 260, tt);
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.linearRampToValueAtTime(0.05, tt + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.045);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(tt); o.stop(tt + 0.05);
+    }
+  }
+
+  /* 低沉嗡鸣：结局页、录像底噪 */
+  function lowDrone(dur, vol) {
+    var ctx = audioCtx();
+    if (!ctx) return;
+    dur = dur || 6; vol = vol || 0.05;
+    var t = ctx.currentTime;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 1.6);
+    g.gain.setValueAtTime(vol, t + Math.max(1.7, dur - 2.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(ctx.destination);
+    [41.2, 41.9, 61.7].forEach(function (f, i) {
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      og.gain.value = i === 2 ? 0.28 : 1;
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + dur + 0.1);
+    });
+    staticNoise(dur * 0.9, vol * 0.2, 320);
+  }
+
+  /* 极轻的收讯声：消息一条条弹出来时 */
+  function msgTick() {
+    staticNoise(0.07, 0.022, 2400);
+  }
+
   /* ---------------- 压力 ---------------- */
   function applyTension() {
     phone.dataset.tension = tier(state.tension);
@@ -246,12 +338,16 @@
     var after = tier(state.tension);
     applyTension();
     save();
-    if (n >= 2) heartbeat();
+    if (n >= 2) heartbeat(3);
     if (after !== before) {
-      if (after === 'uneasy') toast('你开始反复刷新同一个页面。');
+      if (after === 'uneasy') {
+        toast('你开始反复刷新同一个页面。');
+        staticNoise(0.45, 0.03, 700);
+      }
       if (after === 'tense') {
         toast('你数了数，自己已经握着手机坐了四十分钟。');
-        heartbeat();
+        heartbeat(5);
+        staticNoise(0.9, 0.045, 500);
       }
     }
   }
@@ -770,6 +866,8 @@
       '</div>' +
     '</div>';
     applyVisitStep();
+    staticNoise(1.1, 0.028, 900);
+    heartbeat(2);
   }
 
   /* 某一步应该跳出的照片：把照片均匀分散到各步 */
@@ -833,7 +931,8 @@
     if (!v) return;
     if (visitStep < v.lines.length - 1) {
       visitStep += 1;
-      heartbeat();
+      heartbeat(visitStep >= v.lines.length - 2 ? 3 : 2);
+      if (visitStep % 2 === 1) staticNoise(0.32, 0.02, 800);
       applyVisitStep();
       return;
     }
@@ -844,6 +943,9 @@
     visitPhase = 'scare';
     setActions([]);
     scareStinger();
+    glitchBurst();
+    heartbeat(6);
+    staticNoise(1.5, 0.07, 2400);
     var f = v.final || {};
     var el = document.createElement('div');
     el.className = 'visit-scare';
@@ -896,6 +998,8 @@
     }
     var mist = document.getElementById('visitMist');
     if (mist && !state.shield) mist.classList.add('on');
+    staticNoise(1.9, 0.042, 700);
+    lowDrone(7, 0.038);
     setActions([{
       label: '离开这里',
       act: 'visit-leave',
@@ -1168,6 +1272,8 @@
           '<div id="verdictRows"></div>' +
         '</div>';
       rowsEl = document.getElementById('verdictRows');
+      staticNoise(0.7, 0.03, 1100);
+      heartbeat(3);
     }
     var from = Math.min(verdictShown, beats.length);
     setActions([]);
@@ -1184,6 +1290,7 @@
       }
       var b = beats[i];
       rowsEl.insertAdjacentHTML('beforeend', b.side === 'me' ? verdictMe(b.text) : verdictThem(b.text));
+      if (b.side !== 'me') msgTick();
       verdictShown = i + 1;
       view.scrollTop = view.scrollHeight;
       var wait;
@@ -1215,8 +1322,9 @@
     screenEl.classList.add('shaking');
     setTimeout(function () { screenEl.classList.remove('shaking'); }, 620);
     scareStinger();
+    glitchBurst();
     horrorLaugh();
-    heartbeat();
+    heartbeat(6);
     setTimeout(function () {
       if (verdictScareEl && verdictScareEl.parentNode) {
         verdictScareEl.classList.remove('on');
@@ -1279,6 +1387,8 @@
   function renderEnding() {
     state.scene = 'ending';
     var type = state.ending || 'open';
+    lowDrone(9, 0.042);
+    staticNoise(1.2, 0.025, 420);
     var e = ENDINGS[type];
     var picked = state.draft.clues.map(function (id) { return CLUES[id].name; });
 
@@ -1542,6 +1652,8 @@
     face.className = 'tape-face';
     if (prog) prog.style.width = '0%';
     if (clock) clock.textContent = '2026-11-02 23:47:12';
+    staticNoise(0.7, 0.05, 2600);
+    lowDrone(6, 0.03);
     var steps = [
       { t: 300, prog: 3 },
       { t: 1000, walker: 's1', clock: '23:47:15', prog: 8 },
@@ -1597,7 +1709,7 @@
       walker.classList.remove('s1', 's2', 's3', 's4');
       walker.classList.add(s.walker);
     }
-    if (s.glitch) screen.classList.add('glitch');
+    if (s.glitch) { screen.classList.add('glitch'); glitchBurst(); }
     if (s.face) {
       walker.classList.remove('on');
       face.classList.add('on');
@@ -1615,6 +1727,7 @@
       screen.classList.add('glitch');
       if (clock) clock.textContent = '--:--:--';
       scareStinger();
+      staticNoise(1.8, 0.13, 3200);
     }
     if (s.calm) {
       if (staticEl) staticEl.classList.remove('on');
@@ -1623,10 +1736,11 @@
       walker.className = 'tape-walker';
       face.className = 'tape-face';
       if (clock) clock.textContent = '2026-11-02 23:47:12';
+      staticNoise(0.6, 0.02, 600);
     }
     if (clock && s.clock) clock.textContent = '2026-11-02 ' + s.clock;
     if (s.stinger) scareStinger();
-    if (s.beat) heartbeat();
+    if (s.beat) heartbeat(2);
   }
 
   function stopTape() {
